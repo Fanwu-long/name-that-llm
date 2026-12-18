@@ -42,11 +42,11 @@ GEMINI4_AUTHORS: tuple[str, ...] = (
 class TrainConfig:
     """Hyperparameters and paths for leak-free Class-Tagged QLoRA training."""
 
-    base_model: Path = Path(r"D:\models\Qwen3-4B-Base")
-    pool_path: Path = Path(r"D:\ntl_work\data\nlm_pool_v5.parquet")
-    train_csv: Path = Path(r"D:\ntl_data\train.csv")
-    oof_27b_path: Path = Path(r"D:\ntl_data\oof__q38r4__oof.npz")
-    out_dir: Path = Path(r"D:\ntl_work\gemini4_clm_out")
+    base_model: Path = Path("models/Qwen3-4B-Base")
+    pool_path: Path = Path("data/external_pool.parquet")
+    train_csv: Path = Path("data/train.csv")
+    oof_27b_path: Path = Path("data/oof_anchor.npz")
+    out_dir: Path = Path("outputs/gemini4_clm")
     authors: tuple[str, ...] = GEMINI4_AUTHORS
     max_len: int = 320
     lora_r: int = 16

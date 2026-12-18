@@ -5,7 +5,8 @@
 **18-Class LLM Authorship Forensics · From an `OOF 0.7365 vs. LB 0.508` Overfitting Trap to a `0.752+` Multi-Reader Stack**
 
 [![Public LB Track](https://img.shields.io/badge/Kaggle_Public_LB-0.730_Verified_%E2%86%92_0.752_Queued-10b981?style=for-the-badge)](experiments/E02_multi_reader_0730.json)
-[![Active Target](https://img.shields.io/badge/RTX_5070_Ti_Track-Gemini--4_QLoRA_%E2%86%92_0.76+-38bdf8?style=for-the-badge)](experiments/E04_gemini4_classlm_qlora.json)
+[![Competition Playbook](https://img.shields.io/badge/Playbook-Competition_Thinking_%26_Decisions-ec4899?style=for-the-badge)](docs/COMPETITION_THINKING.md)
+[![Active Pivot](https://img.shields.io/badge/RTX_5070_Ti_Pivot-E04_Gated_%E2%86%92_E05_ModernBERT--Large-38bdf8?style=for-the-badge)](experiments/E04_gemini4_classlm_qlora.json)
 [![Python Package](https://img.shields.io/badge/Package-llm--forensics_v1.0.0-6366f1?style=for-the-badge)](pyproject.toml)
 [![Workflow](https://img.shields.io/badge/Engineering-6--Step_Spec--Driven_Gate-f59e0b?style=for-the-badge)](WORKFLOW.md)
 
@@ -13,9 +14,25 @@
 
 <img src="docs/assets/lb_progression_story.png" alt="Name That LLM Verified Iteration Story" width="100%"/>
 
-*Verified iteration arc across Kaggle Name That LLM (Macro-Averaged Recall / Balanced Accuracy). An early aggressive post-processing pipeline inflated 5-fold OOF to `0.7365` while crashing Public LB to `0.508`—catalyzing our strict [6-Step Spec-Driven Gate](WORKFLOW.md) (`llm-forensics check-specs`) and driving a clean climb to `0.730` → `0.752` → `0.76+`.*
+*Verified iteration arc across Kaggle Name That LLM (Macro-Averaged Recall / Balanced Accuracy). An early aggressive post-processing pipeline inflated 5-fold OOF to `0.7365` while crashing Public LB to `0.508`—catalyzing our strict [6-Step Spec-Driven Gate](WORKFLOW.md) (`llm-forensics check-specs`), driving a clean climb to `0.730` → `0.752`, catching our honest `E04` negative result before wasting a submission slot, and pivoting directly to `E05`.*
 
 </div>
+
+---
+
+## Featured · Competition Thinking & Personal ML Decision-Making Playbook
+
+> **Read the full engineering & decision playbook:** [**`docs/COMPETITION_THINKING.md`**](docs/COMPETITION_THINKING.md)
+
+Most competition repos only publish the final winning blend and hide every dead end. [**`docs/COMPETITION_THINKING.md`**](docs/COMPETITION_THINKING.md) documents our complete, honest iterative reasoning loop—how we diagnose *which* errors are structurally solvable before touching a GPU, institutionalize negative-result gates, and pivot algorithmically when the data contradicts a hypothesis:
+
+| Decision | Milestone | Core Diagnostic & Engineering Outcome |
+|---|---|---|
+| **Decision 1** | [`E01`](experiments/E01_overfit_trap_oof_vs_lb.json) (`REJECTED`) | Autopsied the `OOF 0.7365 vs. LB 0.508` post-processing trap → built machine-enforced 6-step `Spec Gate` (`max_oof_lb_gap <= 0.030`, `GroupKFold(prompt_id)`). |
+| **Decision 2** | [`E02`](experiments/E02_multi_reader_0730.json) → [`E03`](experiments/E03_multi_backbone_0752_anchor.json) (`ACCEPTED`) | Shifted from brittle surface stylometry to cross-model token log-likelihood ratios + damped Sinkhorn calibration (`0.730` verified → `0.752` anchor). |
+| **Decision 3** | [`prompt_grouping.py`](llm_forensics/calibration/prompt_grouping.py) | Exploited competition structure directly: exact injective prompt-group DP + ATLAS same-prompt sibling contrast. |
+| **Decision 4** | 18×18 Forensic Audit | Audited all 2,699 OOF rows on frozen `Qwen3.8-27B` → uncovered that **97.9% of Gemini errors (188/192)** stay inside Gemini-4 (`3.7 vs 3.8` = 99 errors). |
+| **Decision 5** | [`E04`](experiments/E04_gemini4_classlm_qlora.json) (`REJECTED` → **`E05` Pivot**) | **Honest Negative Result Gate Save:** Leak-free RTX 5070 Ti `Qwen3-4B-Base` Class-Tagged QLoRA scored `-0.0011` marginal 18-class OOF → **blocked from Kaggle submission** and immediately pivoted to **`E05`: Direct Discriminative `ModernBERT-Large` (`max_len=1024`) + Same-Prompt Pairwise Sibling Cross-Encoder**. |
 
 ---
 
@@ -32,7 +49,7 @@ Grounded in zero-shot & white-box LLM detection literature (**DetectGPT**, ICML 
 - Verified Public LB **`0.730`** (`#59055444`) via multi-backbone log-likelihood readers + damped Sinkhorn calibration (`llm_forensics.calibration.sinkhorn`) + family-preserving typographic/n-gram residual disambiguation (`llm_forensics.readers.stylometry`).
 - Upgraded **`0.752`** anchor (`#60050182`, queued): Stage-1 `Qwen3.8-27B NF4` + dedicated **GLM-5.3 INT4**, **Kimi-K3 INT3**, **4-tag GPT Class-LM**, exact injective prompt-group DP, and **ATLAS** paired-prompt Fisher LDA sibling verification (`llm_forensics.calibration.prompt_grouping`).
 
-### Act III · Forensic Error Audit & Local RTX 5070 Ti `0.76+` Breakthrough ([`E04`](experiments/E04_gemini4_classlm_qlora.json))
+### Act III · Forensic Error Audit, Honest `E04` Negative Result & Algorithmic Pivot to `E05` ([`E04`](experiments/E04_gemini4_classlm_qlora.json), [Playbook](docs/COMPETITION_THINKING.md))
 Auditing all **2,699 official training rows** on frozen `Qwen3.8-27B` OOF uncovered a crystal-clear structural blind spot: **61.5% of all errors (549/893) are intra-family**, and the **#1 unserved error bucket in the entire competition is Gemini-4**!
 
 <div align="center">
@@ -40,8 +57,13 @@ Auditing all **2,699 official training rows** on frozen `Qwen3.8-27B` OOF uncove
 </div>
 
 - **97.9% of Gemini errors (188/192) stay inside Gemini**; `gemini-3.7-flash ↔ gemini-3.8-flash` alone causes **99 errors** (`58 + 41`)!
-- While GLM, Kimi, and GPT-5.x all have dedicated readers, **Gemini had zero Class-Tagged discriminative LM**.
-- **Our RTX 5070 Ti Intervention (`llm_forensics.readers.class_tagged_lm`)**: Trains a leak-free `Qwen3-4B-Base` 4-bit NF4 Class-Tagged QLoRA (`"Model: <gemini_class>\n"`) exclusively on strictly matched same-`(src, prompt_key)` external panels (deduplicated against official `train.csv` at TF-IDF cosine `>= 0.70`), extracts **54 length-invariant tag-difference per-token log-prob features**, merges LoRA into FP16 without PEFT runtime overhead, and validates marginal blended OOF gain via strict 5-fold `GroupKFold(prompt_id)`.
+- **Completed RTX 5070 Ti `E04` Experiment (`status="completed"`, `decision="rejected"`)**: We trained a leak-free `Qwen3-4B-Base` 4-bit NF4 Class-Tagged QLoRA (`"Model: <gemini_class>\n"`) on **1,390 prompt-matched Gemini-4 panels** (TF-IDF cosine `>= 0.70` deduplicated against official `train.csv`; 2 epochs, **528 opt steps**, **6.39 GB** peak VRAM) and audited all **600 official Gemini rows** (`4-bit NF4 + LoRA`, 54 tag-diff features):
+  - Zero-shot `mean_lp`: Gemini-4 BA = **`0.4217`**, `3.7 vs 3.8` acc = **`0.5100`**
+  - Best 5-fold `GroupKFold(prompt_id)` CV (`C=0.01`): Gemini-4 BA = **`0.4383`**, `3.7 vs 3.8` acc = **`0.5233`**
+  - Frozen `Qwen3.8-27B` baseline: overall 18-class BA = **`0.6691`**, Gemini-4 BA = **`0.6867`**
+  - Marginal family-preserving blend across `w ∈ [0.2..1.5]`: best `w=0.4` yielded overall 18-class BA = **`0.6679`** (**`−0.0011`**; **`−0.0015`** at `w=0.2`) → **FAILED `>= +0.004` OOF GATE → REJECTED & BLOCKED FROM KAGGLE SUBMISSION!**
+- **Why This Failed (Scientific Takeaway)**: Generative next-token cross-entropy puts ~**99.9%** of gradients on generic text words rather than the 4-token author tag, and external-pool domain shift caps generative perplexity separation (`0.4383` vs. `0.6867` discriminative 27B).
+- **Immediate Algorithmic Pivot (`E05` on RTX 5070 Ti)**: Rather than chasing a weak generative objective, our Spec Gate immediately pivoted to **`E05`**: **Direct Discriminative full-context (`max_len=1024`) 5-fold `ModernBERT-Large` + Same-Prompt Pairwise Sibling Cross-Encoder**—directing 100% of gradient signal onto author discrimination and cross-attending paired sibling responses to cancel shared prompt topic!
 
 ---
 
@@ -54,7 +76,7 @@ flowchart TD
     DP --> G[GLM-5.3 INT4 & Flash Streamed Reader]
     G --> K[Kimi-K3 INT3 Token-Likelihood Probe]
     K --> GPT[4-Tag GPT Class-LM + StyleGrams Residual]
-    GPT --> GEM[Gemini-4 Class-Tagged QLoRA Reader<br/>RTX 5070 Ti · 54 Tag-Diff Features]
+    GPT --> GEM["E05 Active Pivot · RTX 5070 Ti<br/>ModernBERT-Large 1024 + Pairwise Sibling Cross-Encoder<br/>Replaces E04 Generative QLoRA — Blocked by Spec Gate"]
     GEM --> AT[ATLAS Paired-Prompt Fisher LDA Verifier]
     AT --> OUT[Validated submission.parquet]
 ```
@@ -82,8 +104,10 @@ name-that-llm/
 │   ├── E01_overfit_trap_oof_vs_lb.json  # REJECTED · OOF 0.7365 vs LB 0.508 negative-result record
 │   ├── E02_multi_reader_0730.json       # ACCEPTED · Verified Public LB 0.730 (#59055444)
 │   ├── E03_multi_backbone_0752_anchor.json # ACCEPTED · Stage-1 27B + family stack (#60050182 queued)
-│   └── E04_gemini4_classlm_qlora.json   # FROZEN   · RTX 5070 Ti Gemini-4 QLoRA targeting 0.76+
-├── docs/assets/                         # High-DPI progression & forensic confusion figures
+│   └── E04_gemini4_classlm_qlora.json   # REJECTED · Honest negative result (-0.0011 OOF) -> pivoted to E05
+├── docs/
+│   ├── COMPETITION_THINKING.md          # Competition Thinking & Personal ML Decision-Making Playbook
+│   └── assets/                          # High-DPI progression & forensic confusion figures
 └── tests/                               # Fast, offline, zero-GPU unit & contract test suite (28 tests)
 ```
 
