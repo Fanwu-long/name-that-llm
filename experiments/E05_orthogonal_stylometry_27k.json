@@ -1,0 +1,45 @@
+{
+  "id": "E05_orthogonal_stylometry_27k",
+  "title": "Decision 6: Zero-GPU 200k Orthogonal Multi-Scale Char/Word/22D-Typography Residual (27k Clean Pool)",
+  "status": "completed",
+  "decision": "accepted",
+  "hypothesis": "Training a zero-GPU orthogonal 200,022-feature multi-scale char(2-5) + word(1-2) + 22-D explicit typographic/Markdown stylometry linear model on official train.csv (3x weight) plus 27,000 strictly deduplicated (TF-IDF cos < 0.70) external pool rows across all 18 classes yields >= +0.004 nested 5-fold GroupKFold(prompt_id) marginal lift over frozen Qwen3.8-27B and positive mass-preserving lift over 27B+S+LL.",
+  "single_variable": "Add mass-preserving intra-family E05b log-ratio residual (w=0.30, 14.5 MB pure-NumPy portable bundle) right after pngy_residual in the 0.752 multi-backbone Kaggle stack.",
+  "split": {
+    "strategy": "Strict nested 5-fold GroupKFold(prompt_id) on 2,699 official train.csv rows (150 unique prompts); external 27,000 rows deduplicated at TF-IDF cosine < 0.70",
+    "n_folds": 5,
+    "leakage_checked": true
+  },
+  "acceptance_gate": {
+    "metric": "balanced_accuracy",
+    "min_delta": 0.004,
+    "noise_floor_sigma": 0.009,
+    "max_oof_lb_gap": 0.03
+  },
+  "metrics": {
+    "oof_ba": 0.67572,
+    "public_lb": null,
+    "oof_lb_gap": null,
+    "standalone_5fold_ba_train_only": 0.32152,
+    "standalone_5fold_ba_pool_plus_train": 0.43158,
+    "frozen_27b_oof_ba": 0.66906,
+    "nested_5fold_delta_vs_27b": 0.00666,
+    "best_w035_argmax_vs_27b_ba": 0.67794,
+    "best_w035_gemini4_vs_27b_delta": 0.01333,
+    "best_w035_injective_vs_27b_delta": 0.00778,
+    "base_27b_s_ll_ba": 0.67054,
+    "mass_preserving_w045_vs_27b_s_ll_ba": 0.67646,
+    "mass_preserving_w045_delta": 0.00592,
+    "mass_preserving_w045_gemini4_delta": 0.01167,
+    "portable_bundle_mb": 14.5
+  },
+  "invariants": [
+    "Strict 5-fold GroupKFold(prompt_id) evaluation with nested outer-fold blend weight selection",
+    "External pool strictly deduplicated against train.csv at TF-IDF cosine < 0.70 (1,500 balanced rows/class x 18 classes)",
+    "Mass-preserving intra-family update guarantees zero cross-family routing regression and zero additional GPU VRAM"
+  ],
+  "artifacts": [
+    "llm_forensics/readers/stylometry.py",
+    "docs/COMPETITION_THINKING.md"
+  ]
+}

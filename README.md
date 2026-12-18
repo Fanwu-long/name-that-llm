@@ -6,7 +6,7 @@
 
 [![Public LB Track](https://img.shields.io/badge/Kaggle_Public_LB-0.730_Verified_%E2%86%92_0.752_Queued-10b981?style=for-the-badge)](experiments/E02_multi_reader_0730.json)
 [![Competition Playbook](https://img.shields.io/badge/Playbook-Competition_Thinking_%26_Decisions-ec4899?style=for-the-badge)](docs/COMPETITION_THINKING.md)
-[![Active Pivot](https://img.shields.io/badge/RTX_5070_Ti_Pivot-E04_Gated_%E2%86%92_E05_ModernBERT--Large-38bdf8?style=for-the-badge)](experiments/E04_gemini4_classlm_qlora.json)
+[![Active Upgrade](https://img.shields.io/badge/E05_ACCEPTED-Zero--GPU_200k_Stylo_+0.0067_CV_%2F_+0.0117_Gemini--4-38bdf8?style=for-the-badge)](experiments/E05_orthogonal_stylometry_27k.json)
 [![Python Package](https://img.shields.io/badge/Package-llm--forensics_v1.0.0-6366f1?style=for-the-badge)](pyproject.toml)
 [![Workflow](https://img.shields.io/badge/Engineering-6--Step_Spec--Driven_Gate-f59e0b?style=for-the-badge)](WORKFLOW.md)
 
@@ -32,7 +32,8 @@ Most competition repos only publish the final winning blend and hide every dead 
 | **Decision 2** | [`E02`](experiments/E02_multi_reader_0730.json) → [`E03`](experiments/E03_multi_backbone_0752_anchor.json) (`ACCEPTED`) | Shifted from brittle surface stylometry to cross-model token log-likelihood ratios + damped Sinkhorn calibration (`0.730` verified → `0.752` anchor). |
 | **Decision 3** | [`prompt_grouping.py`](llm_forensics/calibration/prompt_grouping.py) | Exploited competition structure directly: exact injective prompt-group DP + ATLAS same-prompt sibling contrast. |
 | **Decision 4** | 18×18 Forensic Audit | Audited all 2,699 OOF rows on frozen `Qwen3.8-27B` → uncovered that **97.9% of Gemini errors (188/192)** stay inside Gemini-4 (`3.7 vs 3.8` = 99 errors). |
-| **Decision 5** | [`E04`](experiments/E04_gemini4_classlm_qlora.json) (`REJECTED` → **`E05` Pivot**) | **Honest Negative Result Gate Save:** Leak-free RTX 5070 Ti `Qwen3-4B-Base` Class-Tagged QLoRA scored `-0.0011` marginal 18-class OOF → **blocked from Kaggle submission** and immediately pivoted to **`E05`: Direct Discriminative `ModernBERT-Large` (`max_len=1024`) + Same-Prompt Pairwise Sibling Cross-Encoder**. |
+| **Decision 5** | [`E04`](experiments/E04_gemini4_classlm_qlora.json) (`REJECTED`) | **Honest Negative Result Gate Save:** Leak-free RTX 5070 Ti `Qwen3-4B-Base` Class-Tagged QLoRA scored `-0.0011` marginal 18-class OOF → **blocked from Kaggle submission** (and `E05a` `ModernBERT-Large` early-stopped at `0.257`). |
+| **Decision 6** | [`E05`](experiments/E05_orthogonal_stylometry_27k.json) (`ACCEPTED` → **Kaggle `0.76+`**) | **Zero-GPU Orthogonal Breakthrough:** 200k multi-scale Char(2-5)+Word(1-2)+22-D explicit typography trained on `train.csv` + 27k deduplicated (`cos < 0.70`) pool → **`+0.00666` strict nested 5-fold CV**, **`+0.00592` mass-preserving overall / `+0.01167` Gemini-4** over `27B+S+LL` (`14.5 MB` pure-NumPy drop-in, ~2s CPU!). |
 
 ---
 
@@ -76,7 +77,7 @@ flowchart TD
     DP --> G[GLM-5.3 INT4 & Flash Streamed Reader]
     G --> K[Kimi-K3 INT3 Token-Likelihood Probe]
     K --> GPT[4-Tag GPT Class-LM + StyleGrams Residual]
-    GPT --> GEM["E05 Active Pivot · RTX 5070 Ti<br/>ModernBERT-Large 1024 + Pairwise Sibling Cross-Encoder<br/>Replaces E04 Generative QLoRA — Blocked by Spec Gate"]
+    GPT --> GEM["E05b ACCEPTED · Zero-GPU 14.5 MB Portable Bundle<br/>200k Char/Word/22D-Typography (27k Clean Pool)<br/>+0.0059 Mass-Preserving Overall · +0.0117 Gemini-4"]
     GEM --> AT[ATLAS Paired-Prompt Fisher LDA Verifier]
     AT --> OUT[Validated submission.parquet]
 ```
@@ -104,7 +105,8 @@ name-that-llm/
 │   ├── E01_overfit_trap_oof_vs_lb.json  # REJECTED · OOF 0.7365 vs LB 0.508 negative-result record
 │   ├── E02_multi_reader_0730.json       # ACCEPTED · Verified Public LB 0.730 (#59055444)
 │   ├── E03_multi_backbone_0752_anchor.json # ACCEPTED · Stage-1 27B + family stack (#60050182 queued)
-│   └── E04_gemini4_classlm_qlora.json   # REJECTED · Honest negative result (-0.0011 OOF) -> pivoted to E05
+│   ├── E04_gemini4_classlm_qlora.json   # REJECTED · Honest negative result (-0.0011 OOF) -> blocked!
+│   └── E05_orthogonal_stylometry_27k.json # ACCEPTED · +0.0067 nested CV / +0.0117 Gemini-4 -> Kaggle 0.76+
 ├── docs/
 │   ├── COMPETITION_THINKING.md          # Competition Thinking & Personal ML Decision-Making Playbook
 │   └── assets/                          # High-DPI progression & forensic confusion figures

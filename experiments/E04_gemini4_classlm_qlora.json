@@ -36,7 +36,7 @@
     "opt_steps": 528,
     "peak_vram_gb": 6.39,
     "submission_blocked": true,
-    "hardware": "Local RTX 5070 Ti (16GB VRAM, 4-bit NF4 QLoRA r=16/alpha=32, max_len=320)"
+    "hardware": "Local RTX 5070 Ti Laptop GPU (12GB VRAM, 4-bit NF4 QLoRA r=16/alpha=32, max_len=320)"
   },
   "invariants": [
     "Zero official train.csv rows enter QLoRA gradient updates",

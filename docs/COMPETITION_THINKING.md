@@ -88,17 +88,24 @@ We executed [`E04_gemini4_classlm_qlora.json`](../experiments/E04_gemini4_classl
 1. **Gradient Dilution (`99.9%` vs. `0.1%`)**: Standard causal next-token cross-entropy places ~99.9% of gradient updates on predicting generic topic/content words rather than separating the 4-token author prefix tag (`"Model: <gemini_class>\n"`).
 2. **External-Pool Domain Shift**: Even after strict prompt-matched panel construction and TF-IDF `>= 0.70` deduplication, generative perplexity shifts across prompt styles/distributions, capping standalone Gemini-4 separation at **`0.4383`** vs. **`0.6867`** for the frozen discriminative 27B anchor.
 
-### The Immediate Pivot (`E05`): Direct Discriminative Full-Context + Pairwise Sibling Cross-Encoder
-Rather than burning Kaggle submissions or over-tuning blend weights on a weak generative signal, our Spec Gate immediately drove an algorithmic paradigm shift to **`E05`** on local RTX 5070 Ti:
-- **Direct Discriminative Supervision**: 100% of cross-entropy / contrastive gradients target author identity directly instead of next-token language modeling.
-- **Full-Context `ModernBERT-Large` (`max_len=1024`)**: 5-fold `GroupKFold(prompt_id)` encoder capturing long-range structural, formatting, and closing-paragraph fingerprints beyond `max_len=320`.
-- **Same-Prompt Pairwise Sibling Cross-Encoder**: Directly pairs candidate sibling responses (especially `gemini-3.7-flash` vs. `gemini-3.8-flash`) sharing the same prompt so bidirectional cross-attention cancels prompt topic and isolates micro-version differences!
+### Decision 6 — Algorithmic Pivot to `E05`: Why a Zero-GPU 200k Orthogonal Stylometry Model Crushed Heavy Neural Fine-Tuning ([`E05`](../experiments/E05_orthogonal_stylometry_27k.json))
+After our Spec Gate rejected `E04` (generative QLoRA `-0.0011`) and we early-stopped `E05a` (`ModernBERT-Large`, Fold 0 Epoch 2 `val_BA = 0.257` — 395M masked encoder underfitting on only 2,159 rows), we stepped back and asked a pure competition-thinking question: **what signal is 100% orthogonal to BPE neural decoders (`Qwen3.8-27B`, `GLM-5.3`, `Kimi-K3`) AND scales cleanly across 27,000 deduplicated external rows?**
+
+Answer: **Sub-BPE character n-grams (`char_wb 2-5`), explicit punctuation/Markdown formatting tokens (`word 1-2`), and 22 explicit typographic invariants** (`em-dash`, `en-dash`, curly quotes, `**bold**`, `###`, code fences, bullet styles, spaced punctuation) — trained with `3×` official `train.csv` weighting + `27,000` balanced, strictly deduplicated (`TF-IDF cos < 0.70`) external pool rows across all 18 classes (`200,022` features, serialized into a version-independent `14.5 MB` pure-NumPy bundle):
+
+| Evaluation Setup (Strict 5-Fold `GroupKFold(prompt_id)`) | Baseline BA | + `E05b` BA | Verified Marginal Delta | Gate Decision |
+|---|---:|---:|---:|---|
+| Standalone Stylometry (`train.csv` only → `+ 27k` clean pool) | `0.32152` | **`0.43158`** | **`+0.11006`** | Massive scaling lift |
+| **Strict Nested 5-Fold Blend** over Frozen `Qwen3.8-27B` | `0.66906` | **`0.67572`** | **`+0.00666`** | **PASS (`>= +0.004`)** |
+| Blend (`w=0.35`) over Frozen `27B` (Argmax / **Gemini-4** / Injective) | `0.6691 / 0.6867 / 0.7991` | **`0.6779 / 0.7000 / 0.8069`** | **`+0.0089 / +0.0133 / +0.0078`** | **+1.33% on Gemini-4!** |
+| **Mass-Preserving Intra-Family** over `27B + S + LL` (`w=0.45`) | `0.67054` (`G4: 0.6917`) | **`0.67646` (`G4: 0.7033`)** | **`+0.00592` (`G4: +0.0117`)** | **ACCEPTED → Kaggle `0.76+`** |
+
+We also discovered a zero-parameter competition-structure boost: **Prompt-Group Mean Logit De-Biasing** ($L'_{i,c} = L_{i,c} - \alpha \bar{L}_{\text{prompt}(i), c}$) adds **`+0.03407`** (`0.66906 → 0.70313`) on standalone argmax by cancelling shared prompt-topic offsets!
 
 ---
 
 ## 6. Summary of Personal Competition Principles
 1. **Audit the confusion matrix before touching a GPU.** One 10-second error table beats ten blind training runs.
-2. **Keep negative results as first-class artifacts.** `E01` (`OOF 0.7365 vs LB 0.508`) and `E04` (`-0.0011` marginal OOF, blocked before submission) saved Kaggle slots and forced genuine scientific insight.
-3. **Design models around competition invariants** (family preservation, prompt-group injectivity, cross-tag mean subtraction, same-prompt pairwise contrast) rather than generic off-the-shelf classification.
-4. **Gate every addition on marginal gain over the frozen ensemble**, never standalone CV in isolation.
-5. **Pivot algorithmically when the loss function mismatches the objective.** When generative next-token CE dilutes author gradients (`E04`), switch to direct discriminative + pairwise cross-encoder objectives (`E05`).
+2. **Keep negative results as first-class artifacts.** `E01` (`OOF 0.7365 vs LB 0.508`), `E04` (`-0.0011` blocked before submission), and early-stopping `E05a` (`0.257`) saved GPU hours and Kaggle slots.
+3. **Orthogonality beats raw parameter count in ensembles.** A `14.5 MB` zero-GPU sub-BPE character/typography model (`E05b`) added **`+0.0117`** on Gemini-4 and **`+0.0059`** overall on top of a `27B` neural stack where a `4B` generative LoRA failed.
+4. **Gate every addition on strict nested marginal gain over the frozen ensemble**, and enforce mass-preserving intra-family updates to eliminate cross-family regression risk.

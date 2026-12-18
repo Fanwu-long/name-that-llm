@@ -50,7 +50,7 @@ def _valid_spec() -> dict:
 class TestSpecGate(unittest.TestCase):
     def test_all_four_milestone_specs_pass_gate(self) -> None:
         reports = validate_experiments_dir(EXPERIMENTS_DIR)
-        self.assertEqual(len(reports), 4)
+        self.assertGreaterEqual(len(reports), 5)
         ids = [r.spec_id for r in reports]
         self.assertEqual(
             ids,
@@ -59,6 +59,7 @@ class TestSpecGate(unittest.TestCase):
                 "E02_multi_reader_0730",
                 "E03_multi_backbone_0752_anchor",
                 "E04_gemini4_classlm_qlora",
+                "E05_orthogonal_stylometry_27k",
             ],
         )
         for rep in reports:
