@@ -7,7 +7,7 @@
 **这个项目做什么？**  
 输入一段由 6 个主流模型家族（GPT、Claude、Gemini、Qwen、GLM、Kimi）共 18 个大模型之一生成的文本，系统融合 **多骨干网络逐 Token 对数似然比**、**阻尼 Sinkhorn 边缘校准**、**同 Prompt 精确单射动态规划** 以及 **20 万维零 GPU 正交字符/排版特征**，输出高置信度模型归属预测；所有迭代严格经过自动化实验门禁（Spec Gate）校验。
 
-![Public LB](https://img.shields.io/badge/Public_LB-0.730_verified_%E2%86%92_0.76%2B_queued-2ea043)
+![Public LB](https://img.shields.io/badge/Public_LB-0.752_verified_%E2%86%92_0.76%2B_queued-2ea043)
 ![Tests](https://img.shields.io/badge/tests-28%20passing-1f6feb)
 ![Spec Gate](https://img.shields.io/badge/spec--gate-5%2F5%20verified-6e7681)
 

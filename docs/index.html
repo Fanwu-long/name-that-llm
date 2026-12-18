@@ -50,7 +50,7 @@
     <h2 data-i18n="h_t">从过拟合陷阱（OOF 0.7365 vs. LB 0.508）到多骨干似然比 + 零 GPU 正交特征（0.76+ 候选）</h2>
     <p data-i18n="h_p">本展示页记录完整的 Kaggle 竞赛诊断逻辑：不仅呈现最终方案，更透明展示如何通过 18×18 误差审计定位核心瓶颈（Gemini-4 占同族误差 97.9%）、如何用 Spec Gate 诚实拦截无效 GPU 微调（E04），以及为何零 GPU 20 万维正交风格特征（E05）带来实打实的 +0.0117 Gemini-4 增益。</p>
     <div class="kpi-grid">
-      <div class="kpi-card"><div class="kpi-val">0.730 → 0.76+</div><div class="kpi-lbl" data-i18n="k1">实测 Public LB 推进路径（#60063497 排队评测）</div></div>
+      <div class="kpi-card"><div class="kpi-val">0.752 → 0.76+</div><div class="kpi-lbl" data-i18n="k1">实测 Public LB 0.752（#60050182 已出分，#60063497 排队中）</div></div>
       <div class="kpi-card"><div class="kpi-val" style="color:var(--accent);">+0.0117 BA</div><div class="kpi-lbl" data-i18n="k2">E05 在 Gemini-4 家族的保质量增益（零显存 · 2s CPU）</div></div>
       <div class="kpi-card"><div class="kpi-val" style="color:var(--red);">E01 / E04</div><div class="kpi-lbl" data-i18n="k3">两次诚实负结果拦截，避免过拟合与无效提交</div></div>
       <div class="kpi-card"><div class="kpi-val">28 Tests · 5/5 Gate</div><div class="kpi-lbl" data-i18n="k4">GitHub Actions CI · 零 GPU 离线全覆盖</div></div>
