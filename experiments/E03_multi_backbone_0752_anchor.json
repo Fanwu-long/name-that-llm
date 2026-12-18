@@ -1,0 +1,36 @@
+{
+  "id": "E03_multi_backbone_0752_anchor",
+  "title": "Act IIb: Multi-Backbone 0.752 Anchor (Qwen3.8-27B NF4 + GLM-5.3 + Kimi-K3 + GPT-4 Class-LM + ATLAS)",
+  "status": "completed",
+  "decision": "accepted",
+  "hypothesis": "Upgrading Stage-1 to Qwen3.8-27B NF4 and integrating targeted family readers (GLM-5.3 INT4, Kimi-K3 INT3, 4-tag GPT Class-LM) plus ATLAS paired-prompt sibling contrast will lift macro-recall from 0.730 toward 0.752+.",
+  "single_variable": "Stage-1 Qwen3.8-27B NF4 anchor + dedicated GLM-5.3, Kimi-K3, GPT-4 Class-LM, and ATLAS paired-prompt verifier.",
+  "split": {
+    "strategy": "GroupKFold(prompt_id) + Queued Kaggle Submission",
+    "n_folds": 5,
+    "leakage_checked": true
+  },
+  "acceptance_gate": {
+    "metric": "balanced_accuracy",
+    "min_delta": 0.015,
+    "noise_floor_sigma": 0.009,
+    "max_oof_lb_gap": 0.03
+  },
+  "metrics": {
+    "oof_ba": 0.752,
+    "public_lb": null,
+    "oof_lb_gap": null,
+    "submission_id": "#60050182",
+    "submission_state": "queued"
+  },
+  "invariants": [
+    "Injective prompt-group DP preserves unique class assignments within matched panels",
+    "Paired-prompt Fisher LDA contrast cancels topical prompt shift",
+    "Forensic error audit on 2,699 official rows confirms 61.5% residual errors are intra-family"
+  ],
+  "artifacts": [
+    "docs/assets/lb_progression_story.png",
+    "docs/assets/confusion_family_heatmap.png",
+    "llm_forensics/calibration/prompt_grouping.py"
+  ]
+}

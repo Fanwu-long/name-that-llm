@@ -1,0 +1,36 @@
+{
+  "id": "E04_gemini4_classlm_qlora",
+  "title": "Act III: Leak-Free RTX 5070 Ti Qwen3-4B-Base Gemini-4 Class-Tagged QLoRA Targeting 0.76+",
+  "status": "frozen",
+  "decision": "pending",
+  "hypothesis": "Because 97.9% of Gemini errors (188/192) remain intra-family and gemini-3.7-flash <-> gemini-3.8-flash alone causes 99 errors, a leak-free Qwen3-4B-Base 4-bit NF4 Class-Tagged QLoRA trained strictly on deduplicated matched external panels will deliver >= +0.008 marginal 18-class Balanced Accuracy gain on top of the frozen Qwen3.8-27B anchor.",
+  "single_variable": "Add dedicated 4-tag Gemini Class-Tagged Discriminative LM (54 length-invariant tag-difference per-token log-prob features) routed strictly inside Gemini-4.",
+  "split": {
+    "strategy": "GroupKFold(prompt_id) on 600 official Gemini rows; LoRA trained exclusively on external panels deduplicated at TF-IDF cosine >= 0.70",
+    "n_folds": 5,
+    "leakage_checked": true
+  },
+  "acceptance_gate": {
+    "metric": "balanced_accuracy",
+    "min_delta": 0.008,
+    "noise_floor_sigma": 0.009,
+    "max_oof_lb_gap": 0.03
+  },
+  "metrics": {
+    "oof_ba": null,
+    "public_lb": null,
+    "oof_lb_gap": null,
+    "target_public_lb": 0.76,
+    "hardware": "Local RTX 5070 Ti (16GB VRAM) -> Zero-PEFT FP16 merge on Kaggle T4"
+  },
+  "invariants": [
+    "Zero official train.csv rows enter QLoRA gradient updates",
+    "External prompt groups with TF-IDF (1,2)-gram cosine >= 0.70 to official train.csv are dropped completely",
+    "Exact 54 tag-difference features are mathematically invariant to additive per-token log-prob offsets",
+    "Family-preserving routing modifies only Gemini-4 sibling posteriors"
+  ],
+  "artifacts": [
+    "docs/assets/confusion_family_heatmap.png",
+    "llm_forensics/readers/class_tagged_lm.py"
+  ]
+}

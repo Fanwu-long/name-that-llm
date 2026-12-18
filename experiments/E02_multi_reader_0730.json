@@ -1,0 +1,36 @@
+{
+  "id": "E02_multi_reader_0730",
+  "title": "Act II: Verified Multi-Reader Log-Likelihood Stack + Sinkhorn Calibration (Public LB 0.730)",
+  "status": "completed",
+  "decision": "accepted",
+  "hypothesis": "Replacing surface heuristics with heterogeneous causal-LM per-token log-likelihood readers (Qwen, Llama, DeBERTa, Native Emb, GLM-5.3/Flash) plus conservative Sinkhorn-Knopp macro-recall balancing will generalize cleanly to unseen Kaggle test prompts.",
+  "single_variable": "Multi-backbone causal-LM likelihood ensemble with damped Sinkhorn-Knopp marginal calibration and family-preserving residual gating.",
+  "split": {
+    "strategy": "GroupKFold(prompt_id) + Verified Kaggle Public LB",
+    "n_folds": 5,
+    "leakage_checked": true
+  },
+  "acceptance_gate": {
+    "metric": "balanced_accuracy",
+    "min_delta": 0.015,
+    "noise_floor_sigma": 0.009,
+    "max_oof_lb_gap": 0.03
+  },
+  "metrics": {
+    "oof_ba": 0.738,
+    "public_lb": 0.73,
+    "oof_lb_gap": 0.008,
+    "submission_id": "#59055444",
+    "kernel_version": "v8/2 (kernel 148093317)"
+  },
+  "invariants": [
+    "Strict row-simplex normalization after Sinkhorn scaling",
+    "Cross-family probability mass conserved by within-family stylometry residual",
+    "Offline Kaggle dual-T4 runtime strictly within 9h wall-clock budget"
+  ],
+  "artifacts": [
+    "docs/assets/lb_progression_story.png",
+    "llm_forensics/calibration/sinkhorn.py",
+    "llm_forensics/readers/stylometry.py"
+  ]
+}

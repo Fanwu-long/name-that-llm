@@ -1,0 +1,38 @@
+{
+  "id": "E01_overfit_trap_oof_vs_lb",
+  "title": "Act I: Aggressive SVM + Clustering + Assignment Post-Processing Overfit Audit",
+  "status": "completed",
+  "decision": "rejected",
+  "hypothesis": "Blending a TF-IDF linear SVM decision matrix with unsupervised KMeans/average-linkage clustering and hard linear assignment will improve Public LB proportionally to its +0.176 5-fold OOF lift.",
+  "single_variable": "Add aggressive SVM blend (w=1.0) + post-hoc hard block assignment on top of 5-fold argmax baseline (0.5609 OOF / 0.550 LB).",
+  "split": {
+    "strategy": "GroupKFold(prompt_id)",
+    "n_folds": 5,
+    "leakage_checked": true
+  },
+  "acceptance_gate": {
+    "metric": "balanced_accuracy",
+    "min_delta": 0.015,
+    "noise_floor_sigma": 0.009,
+    "max_oof_lb_gap": 0.03
+  },
+  "metrics": {
+    "oof_ba": 0.7365,
+    "public_lb": 0.508,
+    "oof_lb_gap": 0.2285,
+    "baseline_oof_ba": 0.5609,
+    "baseline_public_lb": 0.55,
+    "submission_id": null
+  },
+  "invariants": [
+    "No test-set label leakage",
+    "Balanced Accuracy (18-class macro recall) evaluated without refitting on held-out prompts",
+    "Negative result preserved permanently in experiments/ registry"
+  ],
+  "root_cause": "Post-hoc clustering and hard assignment exploited the exact known 18-class prompt structure of local OOF splits and overfit high-variance TF-IDF lexical weights, collapsing on unseen Kaggle test prompts (OOF +0.1756 vs. LB -0.0420).",
+  "lessons_learned": "Never optimize aggressive post-processing or cluster hyper-parameters on reused OOF splits. Enforced strict 6-step Spec-Driven Gate (max_oof_lb_gap <= 0.030, single isolated variable, noise-floor calibration sigma=0.009) for all subsequent experiments.",
+  "artifacts": [
+    "docs/assets/lb_progression_story.png",
+    "llm_forensics/governance/spec_gate.py"
+  ]
+}

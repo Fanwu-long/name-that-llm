@@ -1,0 +1,34 @@
+# Python bytecode & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environments & notebooks
+.venv/
+venv/
+.env
+.env.*
+.ipynb_checkpoints/
+
+# Credentials & local secrets
+kaggle.json
+credentials.json
+
+# Large binary data & model weights
+*.parquet
+*.npy
+*.npz
+*.pt
+*.pth
+*.safetensors
+*.bin
+
+# OS artifacts
+.DS_Store
+Thumbs.db
