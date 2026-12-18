@@ -1,6 +1,6 @@
 # Name That LLM
 
-[English](README.md) | **简体中文**
+[English](README.md) | **简体中文** | [**在线交互展示页（中文 / EN）**](https://fanwu-long.github.io/name-that-llm/)
 
 面向 Kaggle **Name That LLM** 竞赛的 18 类大模型文本溯源工程（评测指标：Macro-Averaged Recall / 宏平均召回率）。
 

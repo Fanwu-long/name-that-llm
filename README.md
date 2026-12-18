@@ -1,6 +1,6 @@
 # Name That LLM
 
-**English** | [简体中文](README_zh.md)
+**English** | [简体中文](README_zh.md) | [**Interactive Showcase (中文 / EN)**](https://fanwu-long.github.io/name-that-llm/)
 
 18-class LLM text authorship attribution pipeline (`llm-forensics`) built for the Kaggle **Name That LLM** competition (Macro-Averaged Recall / Balanced Accuracy).
 

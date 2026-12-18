@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Name That LLM · 竞赛诊断与工程决策展示页</title>
+  <style>
+    :root { --bg:#0b0f17; --surface:#131924; --surface2:#192130; --border:#273247; --text:#e6edf3; --muted:#93a1b5; --accent:#38bdf8; --green:#34d399; --red:#f87171; --amber:#fbbf24; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+    a { color:var(--accent); text-decoration:none; }
+    .topbar { position:sticky; top:0; z-index:50; background:rgba(11,15,23,0.92); backdrop-filter:blur(10px); border-bottom:1px solid var(--border); }
+    .topbar-inner { max-width:1180px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+    .container { max-width:1180px; margin:0 auto; padding:26px 20px 64px; }
+    .pill-btn { background:var(--surface2); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:6px 13px; font-size:0.85rem; cursor:pointer; }
+    .pill-btn.active { background:#1d4ed8; border-color:#3b82f6; color:#fff; font-weight:600; }
+    .hero, .section { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px; margin-bottom:22px; }
+    .hero h2 { font-size:1.55rem; margin-bottom:8px; }
+    .hero p, .section p { color:#c9d1d9; font-size:0.94rem; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin-top:16px; }
+    .kpi-card { background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:14px; }
+    .kpi-val { font-size:1.45rem; font-weight:700; color:var(--green); }
+    .kpi-lbl { font-size:0.82rem; color:var(--muted); margin-top:3px; }
+    .section-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+    .decision-list { display:grid; gap:12px; margin-top:12px; }
+    .dec-card { background:var(--surface2); border:1px solid var(--border); border-left:4px solid var(--green); border-radius:10px; padding:14px 16px; }
+    .dec-card.rejected { border-left-color:var(--red); }
+    .dec-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px; }
+    .tag { font-size:0.76rem; padding:2px 8px; border-radius:999px; font-weight:600; }
+    .tag.acc { background:rgba(52,211,153,0.15); color:var(--green); }
+    .tag.rej { background:rgba(248,113,113,0.15); color:var(--red); }
+    .fig { width:100%; border-radius:10px; border:1px solid var(--border); margin-top:12px; }
+    .portfolio-bar { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:28px; padding-top:20px; border-top:1px solid var(--border); }
+    footer { text-align:center; color:var(--muted); font-size:0.84rem; margin-top:16px; }
+  </style>
+</head>
+<body>
+<nav class="topbar">
+  <div class="topbar-inner">
+    <div><strong>Name That LLM</strong> <span style="color:var(--muted);font-size:0.86rem;" data-i18n="sub">18 类大模型文本溯源 · 竞赛诊断展示页</span></div>
+    <div style="display:flex;gap:8px;">
+      <button id="btnZh" class="pill-btn active" onclick="setLang('zh')">简体中文</button>
+      <button id="btnEn" class="pill-btn" onclick="setLang('en')">English</button>
+      <a class="pill-btn" href="https://github.com/Fanwu-long/name-that-llm" target="_blank">GitHub ↗</a>
+    </div>
+  </div>
+</nav>
+<div class="container">
+  <section class="hero">
+    <h2 data-i18n="h_t">从过拟合陷阱（OOF 0.7365 vs. LB 0.508）到多骨干似然比 + 零 GPU 正交特征（0.76+ 候选）</h2>
+    <p data-i18n="h_p">本展示页记录完整的 Kaggle 竞赛诊断逻辑：不仅呈现最终方案，更透明展示如何通过 18×18 误差审计定位核心瓶颈（Gemini-4 占同族误差 97.9%）、如何用 Spec Gate 诚实拦截无效 GPU 微调（E04），以及为何零 GPU 20 万维正交风格特征（E05）带来实打实的 +0.0117 Gemini-4 增益。</p>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-val">0.730 → 0.76+</div><div class="kpi-lbl" data-i18n="k1">实测 Public LB 推进路径（#60063497 排队评测）</div></div>
+      <div class="kpi-card"><div class="kpi-val" style="color:var(--accent);">+0.0117 BA</div><div class="kpi-lbl" data-i18n="k2">E05 在 Gemini-4 家族的保质量增益（零显存 · 2s CPU）</div></div>
+      <div class="kpi-card"><div class="kpi-val" style="color:var(--red);">E01 / E04</div><div class="kpi-lbl" data-i18n="k3">两次诚实负结果拦截，避免过拟合与无效提交</div></div>
+      <div class="kpi-card"><div class="kpi-val">28 Tests · 5/5 Gate</div><div class="kpi-lbl" data-i18n="k4">GitHub Actions CI · 零 GPU 离线全覆盖</div></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2 data-i18n="t_dec">1. 交互式竞赛决策账本（Spec Gate 筛选）</h2>
+      <div style="display:flex;gap:8px;">
+        <button class="pill-btn active" id="f-all" onclick="filterDec('all')" data-i18n="f_all">全部 (5)</button>
+        <button class="pill-btn" id="f-acc" onclick="filterDec('accepted')" data-i18n="f_acc">通过门禁 (3)</button>
+        <button class="pill-btn" id="f-rej" onclick="filterDec('rejected')" data-i18n="f_rej">诚实拦截 (2)</button>
+      </div>
+    </div>
+    <div class="decision-list" id="decList"></div>
+  </section>
+
+  <section class="section">
+    <h2 data-i18n="t_case">2. 核心诊断：为什么零 GPU 的 E05 打赢了 GPU QLoRA（E04）？</h2>
+    <img class="fig" src="assets/forensics_case_study.png" alt="E04 vs E05 Case Study" />
+    <img class="fig" src="assets/lb_progression_story.png" alt="LB Progression" />
+  </section>
+
+  <section class="section">
+    <h2 data-i18n="t_arch">3. 多阶段取证架构与 18×18 混淆审计</h2>
+    <img class="fig" src="assets/architecture_forensics_pipeline.png" alt="Architecture" />
+    <img class="fig" src="assets/confusion_family_heatmap.png" alt="Confusion Matrix" />
+  </section>
+
+  <div class="portfolio-bar">
+    <a class="pill-btn" href="https://fanwu-long.github.io/spatial-imc/">Spatial-IMC (3D Engineering)</a>
+    <a class="pill-btn active" href="https://fanwu-long.github.io/name-that-llm/">Name That LLM (Kaggle Forensics)</a>
+    <a class="pill-btn" href="https://fanwu-long.github.io/spatial-gga/">Spatial-GGA (20 FPS Agent SDK)</a>
+  </div>
+  <footer>Name That LLM · <a href="https://github.com/Fanwu-long/name-that-llm">github.com/Fanwu-long/name-that-llm</a></footer>
+</div>
+<script>
+const DECISIONS = [
+  { id:"E01", status:"rejected", zh_t:"E01 · 后处理过拟合陷阱复盘（OOF 0.7365 vs. LB 0.508）", zh_d:"激进 SVM+聚类后处理虚高本地 OOF +0.176 但公榜暴跌 -0.042 → 促使建立严格 Spec Gate（OOF-LB ≤ 0.030、GroupKFold(prompt_id)）。", en_t:"E01 · Post-Processing Overfit Trap (OOF 0.7365 vs. LB 0.508)", en_d:"Aggressive post-processing inflated OOF by +0.176 while crashing LB by -0.042 -> institutionalized automated Spec Gate (OOF-LB <= 0.030)." },
+  { id:"E02", status:"accepted", zh_t:"E02 · 多骨干似然比 + 阻尼 Sinkhorn 校准（0.730 实测公榜）", zh_d:"以多模型逐 Token 条件对数似然比配合 Sinkhorn 最优传输对齐宏平均召回率，实测 Kaggle Public LB 0.730（#59055444）。", en_t:"E02 · Multi-Backbone Log-Likelihood + Damped Sinkhorn (0.730 Verified LB)", en_d:"Replaced brittle heuristics with cross-LM token log-likelihood ratios and Sinkhorn marginal balancing (0.730 verified LB #59055444)." },
+  { id:"E03", status:"accepted", zh_t:"E03 · 27B 多骨干锚点 + 同 Prompt 单射 DP + ATLAS 对比（0.752 锚点）", zh_d:"整合 Qwen3.8-27B NF4、GLM-5.3 INT4、Kimi-K3 INT3、GPT 4-Tag 与同题兄弟样本 Fisher LDA 对比（#60050182）。", en_t:"E03 · 27B Multi-Backbone Anchor + Injective Prompt DP + ATLAS (0.752 Anchor)", en_d:"Combines Qwen3.8-27B NF4, GLM-5.3 INT4, Kimi-K3 INT3, GPT Class-LM, and paired-prompt Fisher LDA contrast (#60050182)." },
+  { id:"E04", status:"rejected", zh_t:"E04 · Qwen3-4B 类别标签 QLoRA（-0.0011 OOF → 诚实拦截）", zh_d:"RTX 5070 Ti 528 步严格去重训练，但生成式交叉熵把 99.9% 梯度耗在内容词上，未能改善 18 类总分 → Spec Gate 自动阻断提交。", en_t:"E04 · Qwen3-4B Class-Tagged QLoRA (-0.0011 OOF -> Rejected)", en_d:"Leak-free RTX 5070 Ti QLoRA diluted ~99.9% of gradients onto content words -> blocked by >= +0.004 OOF gate." },
+  { id:"E05", status:"accepted", zh_t:"E05 · 零 GPU 20 万维正交风格特征（+0.0067 嵌套 CV / +0.0117 Gemini-4）", zh_d:"在 train.csv + 27,000 去重外部池上训练子词 char_wb(2-5)+word(1-2)+22维排版特征，导出 14.5 MB 纯 NumPy 包提交 #60063497。", en_t:"E05 · Zero-GPU 200k Orthogonal Stylometry (+0.0067 Nested CV / +0.0117 Gemini-4)", en_d:"Sub-BPE char_wb(2-5) + word(1-2) + 22 typography features on 27k deduplicated pool -> 14.5 MB pure-NumPy bundle submitted as #60063497." }
+];
+const I18N = {
+  zh: { sub:"18 类大模型文本溯源 · 竞赛诊断展示页", h_t:"从过拟合陷阱（OOF 0.7365 vs. LB 0.508）到多骨干似然比 + 零 GPU 正交特征（0.76+ 候选）", h_p:"本展示页记录完整的 Kaggle 竞赛诊断逻辑：透明呈现 18×18 误差审计、诚实负结果拦截（E04）以及零 GPU 正交特征（E05）的实证突破。", k1:"实测 Public LB 推进路径（#60063497 排队评测）", k2:"E05 在 Gemini-4 家族的保质量增益（零显存 · 2s CPU）", k3:"两次诚实负结果拦截，避免过拟合与无效提交", k4:"GitHub Actions CI · 零 GPU 离线全覆盖", t_dec:"1. 交互式竞赛决策账本（Spec Gate 筛选）", f_all:"全部 (5)", f_acc:"通过门禁 (3)", f_rej:"诚实拦截 (2)", t_case:"2. 核心诊断：为什么零 GPU 的 E05 打赢了 GPU QLoRA（E04）？", t_arch:"3. 多阶段取证架构与 18×18 混淆审计" },
+  en: { sub:"18-Class LLM Attribution · Competition Showcase", h_t:"From Overfitting Trap (OOF 0.7365 vs. LB 0.508) to Multi-Reader Likelihoods + Zero-GPU Orthogonal Stylometry", h_p:"Documents the full diagnostic loop: 18x18 error auditing (97.9% of Gemini errors inside Gemini-4), honest negative-result gating (E04), and our zero-GPU E05 orthogonal stylometry gain.", k1:"Verified Public LB progression (#60063497 queued)", k2:"E05 mass-preserving Gemini-4 gain (0 GB VRAM · ~2s CPU)", k3:"Honest negative controls blocked before submission", k4:"GitHub Actions CI · 28 offline unit tests", t_dec:"1. Interactive Spec-Gate Decision Log", f_all:"All (5)", f_acc:"Accepted (3)", f_rej:"Rejected (2)", t_case:"2. Case Study: Why Zero-GPU E05 Beat GPU QLoRA (E04)", t_arch:"3. Multi-Stage Forensics Pipeline & 18x18 Error Audit" }
+};
+let LANG = 'zh', FILTER = 'all';
+function renderDecs() {
+  const list = DECISIONS.filter(d => FILTER === 'all' || d.status === FILTER);
+  document.getElementById('decList').innerHTML = list.map(d => `
+    <div class="dec-card ${d.status}">
+      <div class="dec-head"><strong>${LANG === 'zh' ? d.zh_t : d.en_t}</strong><span class="tag ${d.status === 'accepted' ? 'acc' : 'rej'}">${d.status.toUpperCase()}</span></div>
+      <p style="font-size:0.87rem;color:var(--muted);">${LANG === 'zh' ? d.zh_d : d.en_d}</p>
+    </div>`).join('');
+}
+function filterDec(f) {
+  FILTER = f;
+  ['all','acc','rej'].forEach(k => document.getElementById('f-'+k).classList.toggle('active', (f==='all'&&k==='all')||(f==='accepted'&&k==='acc')||(f==='rejected'&&k==='rej')));
+  renderDecs();
+}
+function setLang(l) {
+  LANG = l;
+  document.getElementById('btnZh').classList.toggle('active', l === 'zh');
+  document.getElementById('btnEn').classList.toggle('active', l === 'en');
+  document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (I18N[l][k]) el.textContent = I18N[l][k]; });
+  renderDecs();
+}
+renderDecs();
+</script>
+</body>
+</html>
