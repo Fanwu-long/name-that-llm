@@ -8,7 +8,7 @@
 输入一段由 6 个主流模型家族（GPT、Claude、Gemini、Qwen、GLM、Kimi）共 18 个大模型之一生成的文本，系统融合 **多骨干网络逐 Token 对数似然比**、**阻尼 Sinkhorn 边缘校准**、**同 Prompt 精确单射动态规划** 以及 **20 万维零 GPU 正交字符/排版特征**，输出高置信度模型归属预测；所有迭代严格经过自动化实验门禁（Spec Gate）校验。
 
 ![Public LB](https://img.shields.io/badge/Public_LB-0.752_verified_%E2%86%92_0.76%2B_queued-2ea043)
-![Tests](https://img.shields.io/badge/tests-28%20passing-1f6feb)
+![Tests](https://img.shields.io/badge/tests-31%20passing%20(Py%203.10%20%26%203.14)-2ea043)
 ![Spec Gate](https://img.shields.io/badge/spec--gate-5%2F5%20verified-6e7681)
 
 ![Kaggle 迭代曲线与防过拟合门禁记录](docs/assets/lb_progression_story.png)
@@ -51,22 +51,47 @@
 
 ---
 
-## 系统多阶段取证架构
+## 系统多阶段取证架构（`v2.0`）
 
 ![Name That LLM 多阶段架构图](docs/assets/architecture_forensics_pipeline.png)
+
+```mermaid
+flowchart LR
+    TXT["待溯源文本集合<br/>(6 大家族 · 18 个候选大模型)"] --> R1["神经读者分支 (GPU)<br/>多骨干逐 Token 对数似然比<br/>+ 54 维标签差分特征"]
+    TXT --> R2["零 GPU E05 正交风格分支<br/>char_wb(2–5) + word(1–2) + 22 维显式排版指纹<br/>(OrthogonalStylometryClassifier · 0 GB 显存)"]
+    R1 --> FUSE["家族质量守恒融合层<br/>严格保持跨家族 logsumexp 不变量"]
+    R2 --> FUSE
+    FUSE --> OT["阻尼 Sinkhorn 最优传输校准<br/>对齐类边缘先验 · 优化宏平均召回"]
+    OT --> MATCH["同 Prompt 精确单射匹配<br/>Hungarian O(C³) + 兄弟样本 Fisher LDA"]
+    MATCH --> GATE{"Spec Gate 门禁<br/>GroupKFold(prompt_id) · OOF−LB ≤ 0.030"}
+    GATE -- "通过" --> OUT["企业级文本取证交付<br/>CLI inspect · FastAPI /api/forensics/* · 审计报告"]
+```
+
+---
+
+## 真实业务落地场景
+
+- **AI 生成内容合规审计与来源取证**：零显存运行 `llm-forensics inspect` 或 FastAPI 微服务（`POST /api/forensics/inspect`），毫秒级提取 22 维子词/排版结构指纹（破折号、弯引号、空格标点、Markdown 排版密度）。
+- **大模型合成数据池去污染与评测审计**：通过 `POST /api/forensics/calibrate` 结合阻尼 Sinkhorn 边缘校准与精确单射匹配，快速识别无标注合成数据来源分布。
+- **防过拟合实验门禁治理**：强制 `OOF − LB ≤ 0.030` 与按 `prompt_id` 严格分组留出，完整留存 `E01`/`E04` 负向控制实验，防止昂贵 GPU 微调盲目上线。
 
 ---
 
 ## 快速安装与离线校验
 
 ```bash
-# 安装轻量 CPU 包（仅需 numpy, pandas, scipy, scikit-learn）
+# 安装轻量 CPU 包（0 GB 显存，仅需 numpy, pandas, scipy, scikit-learn）
 pip install -e .
 
-# 运行 28 项零 GPU 单元测试与 5 项 Spec Gate 实验校验
-python -m unittest discover -s tests -v
-llm-forensics check-specs
+# 一键运行 31 项单测 + 5/5 Spec Gate + README 链接核验
+python scripts/run_ci.py
 
-# 运行本地 Sinkhorn 校准与同 Prompt 动态规划演示
+# 对任意文本提取 22 维 AI 排版取证指纹
+llm-forensics inspect --text "## 结论\n\n- **核心发现** — “排版指纹”检测！"
+
+# 运行本地 Sinkhorn 校准与精确单射匹配演示
 llm-forensics demo-calibrate
+
+# 可选：启动轻量 FastAPI 取证审计微服务
+pip install -e ".[web]" && llm-forensics serve --host 127.0.0.1 --port 8080
 ```

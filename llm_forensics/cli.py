@@ -25,7 +25,10 @@ from llm_forensics.readers.class_tagged_lm import (
     extract_tag_diff_features,
     train_gemini4_pipeline,
 )
-from llm_forensics.readers.stylometry import detect_typographic_invariants
+from llm_forensics.readers.stylometry import (
+    detect_typographic_invariants,
+    inspect_passage_forensics,
+)
 
 
 def _default_experiments_dir() -> Path:
@@ -100,6 +103,31 @@ def _cmd_demo_calibrate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_inspect(args: argparse.Namespace) -> int:
+    if args.file:
+        text = Path(args.file).read_text(encoding="utf-8")
+    else:
+        text = str(args.text or "")
+    if not text.strip():
+        print("Provide non-empty --text or --file to inspect.", file=sys.stderr)
+        return 2
+    report = inspect_passage_forensics(text)
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+    return 0
+
+
+def _cmd_serve(args: argparse.Namespace) -> int:
+    try:
+        import uvicorn
+    except ImportError as exc:
+        print("Install web extras first: pip install -e '.[web]'", file=sys.stderr)
+        raise SystemExit(2) from exc
+    from llm_forensics.api import create_app
+
+    uvicorn.run(create_app(), host=args.host, port=args.port)
+    return 0
+
+
 def _cmd_train_gemini4(args: argparse.Namespace) -> int:
     cfg = TrainConfig(
         base_model=Path(args.base_model),
@@ -145,6 +173,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_demo.add_argument("--damping", type=float, default=0.15, help="Sinkhorn step damping.")
     p_demo.add_argument("--seed", type=int, default=42, help="PRNG seed.")
     p_demo.set_defaults(func=_cmd_demo_calibrate)
+
+    p_ins = sub.add_parser("inspect", help="Extract 22-D AI typographic & structural forensic report for any passage.")
+    src_grp = p_ins.add_mutually_exclusive_group(required=True)
+    src_grp.add_argument("--text", type=str, help="Inline text passage to audit")
+    src_grp.add_argument("--file", type=str, help="UTF-8 text file path to audit")
+    p_ins.set_defaults(func=_cmd_inspect)
+
+    p_srv = sub.add_parser("serve", help="Launch lightweight FastAPI forensics & calibration microservice.")
+    p_srv.add_argument("--host", default="127.0.0.1")
+    p_srv.add_argument("--port", type=int, default=8080)
+    p_srv.set_defaults(func=_cmd_serve)
 
     defaults = TrainConfig()
     p_train = sub.add_parser("train-gemini4", help="Train leak-free Gemini-4 Class-Tagged QLoRA.")

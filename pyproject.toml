@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "llm-forensics"
-version = "1.0.0"
-description = "Modular LLM authorship forensics: class-tagged discriminative LMs, typographic stylometry, optimal-transport calibration, and spec-driven experiment governance."
+version = "2.0.0"
+description = "Modular LLM authorship forensics: 22-D zero-GPU orthogonal stylometry, class-tagged LMs, Sinkhorn optimal-transport calibration, FastAPI auditing service, and spec-driven governance."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
@@ -28,6 +28,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+web = [
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+  "pydantic>=2.7",
+]
 train = [
   "torch>=2.1",
   "transformers>=4.45",

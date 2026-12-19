@@ -7,7 +7,7 @@ Modular components for 18-class LLM authorship forensics:
 """
 from __future__ import annotations
 
-__version__ = "1.0.0"
+__version__ = "2.0.0"
 
 LABELS: tuple[str, ...] = (
     "claude-fable-5",
@@ -53,9 +53,14 @@ from llm_forensics.readers.class_tagged_lm import (
 )
 from llm_forensics.readers.stylometry import (
     TYPOGRAPHIC_FEATURES,
+    TYPOGRAPHY_22D_NAMES,
+    OrthogonalStylometryClassifier,
     StyleGrams,
     detect_typographic_invariants,
+    extract_22d_typography_dict,
+    extract_22d_typography_matrix,
     extract_typographic_matrix,
+    inspect_passage_forensics,
 )
 
 __all__ = [
@@ -67,9 +72,14 @@ __all__ = [
     "head_predict_proba",
     "merge_lora_weights",
     "TYPOGRAPHIC_FEATURES",
+    "TYPOGRAPHY_22D_NAMES",
+    "OrthogonalStylometryClassifier",
     "StyleGrams",
     "detect_typographic_invariants",
+    "extract_22d_typography_dict",
+    "extract_22d_typography_matrix",
     "extract_typographic_matrix",
+    "inspect_passage_forensics",
     "sinkhorn_balance",
     "sinkhorn_log_blend",
     "PairedContrastModel",
