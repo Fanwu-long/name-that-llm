@@ -20,7 +20,7 @@ class TestCLI(unittest.TestCase):
             rc = main(["check-specs", "--experiments-dir", str(REPO_ROOT / "experiments")])
         self.assertEqual(rc, 0)
         out = buf.getvalue()
-        self.assertIn("5/5 specs passed", out)
+        self.assertIn("6/6 specs passed", out)
         self.assertIn("E04_gemini4_classlm_qlora", out)
 
     def test_check_specs_fails_on_invalid_spec(self) -> None:

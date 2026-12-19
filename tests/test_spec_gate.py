@@ -60,6 +60,7 @@ class TestSpecGate(unittest.TestCase):
                 "E03_multi_backbone_0752_anchor",
                 "E04_gemini4_classlm_qlora",
                 "E05_orthogonal_stylometry_27k",
+                "E06_tri27b_ortho_timeout_proof",
             ],
         )
         for rep in reports:

@@ -1,0 +1,42 @@
+{
+  "id": "E06_tri27b_ortho_timeout_proof",
+  "title": "Decision 7: #60063497 Timeout Postmortem, Leak-Free Cloud Audit & Tri-27B + UltraBERT-380M Orthogonal Super-Fusion",
+  "status": "completed",
+  "decision": "accepted",
+  "hypothesis": "Replacing redundant Stage-1 legacy adapters (~105 min saved on 2xT4) with a single-load scale-matched Tri-27B ensemble (e162 0.50 + e152 0.30 + e142 0.20, head cosine 0.36-0.41, logit corr 0.921), optional 5-fold UltraBERT-380M + variance-matched E05b stylometry, and explicit 7.15-8.05h wall-clock guardrails eliminates the 9h timeout failure mode observed in #60063497 while substantially increasing multi-backbone ensemble diversity.",
+  "single_variable": "Single-load Tri-27B multi-adapter hook swapping with row-std matching + Stage-1 legacy pruning + hard NB_T0 stage deadlines (Track-1 #60091978), plus orthogonal 5-fold UltraBERT-380M & variance-matched E05b residual (Track-2 #60092140).",
+  "split": {
+    "strategy": "Strict 5-fold GroupKFold(prompt_id) cloud audit on Kaggle 2xT4 + local RTX 5070 Ti gate (rejecting weak DeBERTa fold0 OOF 0.313 and overfitting local 4B Gemini-4 E07 at +0.0000 vs 27B)",
+    "n_folds": 5,
+    "leakage_checked": true
+  },
+  "acceptance_gate": {
+    "metric": "balanced_accuracy",
+    "min_delta": 0.004,
+    "noise_floor_sigma": 0.009,
+    "max_oof_lb_gap": 0.03
+  },
+  "metrics": {
+    "oof_ba": 0.68333,
+    "public_lb": null,
+    "oof_lb_gap": null,
+    "r27_head_cos_e142_vs_e162": 0.36312,
+    "r27_head_cos_e152_vs_e162": 0.40565,
+    "r27_logit_corr_e162_vs_e152": 0.9213,
+    "r27_logit_corr_e162_vs_e142": 0.9206,
+    "r27_tri_hungarian_f0": 1.0,
+    "rejected_deberta_f0_oof_ba": 0.31296,
+    "rejected_e07_4b_gem4_step1000_delta": 0.0,
+    "submission_track1_ref": 60091978,
+    "submission_track2_ref": 60092140
+  },
+  "invariants": [
+    "All late stages gated by absolute NB_T0 wall-clock guardrails (7.15h Ortho, 7.25h Kimi, 7.75h CLM, 8.05h ATLAS) with 45+ min safety buffer before Kaggle 9h limit",
+    "Row-std-preserving logit normalization maintains exact margin scale for downstream Kimi/ATLAS queues",
+    "Negative controls (DeBERTa fold0 0.313, local 4B E07 +0.0000) rejected cleanly before Kaggle submission"
+  ],
+  "artifacts": [
+    "docs/COMPETITION_THINKING.md",
+    "experiments/E05_orthogonal_stylometry_27k.json"
+  ]
+}
